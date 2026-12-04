@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web G-Sheets</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#38291f;background:#f4e9d8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;height:100%}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px clamp(14px,2vw,32px);border-bottom:1px solid #d9c5a6;background:#fffaf2}
+h1{font-size:clamp(21px,2.1vw,29px);margin:0;letter-spacing:-.035em}
+.subtitle{font-size:13px;color:#806952;margin-top:4px}.tag{font-size:12px;color:#7a4b2d;background:#f4e2c8;border:1px solid #dfc29d;border-radius:999px;padding:7px 12px}
+main{display:flex;flex:1;min-height:0;flex-direction:column;padding:14px clamp(10px,1.5vw,24px) 12px;gap:12px}
+.workspace-wrap{flex:1;min-height:440px;overflow-x:auto;overflow-y:hidden}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;height:100%;min-height:440px;min-width:720px}
+.panel{background:#fffaf2;border:1px solid #d9c2a3;box-shadow:0 2px 12px #55351e14;border-radius:14px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 15px;border-bottom:1px solid #e7d5bc}
+.paneltitle{font-size:16px;font-weight:750}.panelhint{font-size:12px;color:#856d57;margin-top:3px}
+.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button{border:1px solid #ccb28e;border-radius:9px;background:#fffaf2;color:#614128;padding:8px 11px;font-size:13px;font-weight:650;cursor:pointer}
+button:hover{background:#f7ead7}button:focus-visible,textarea:focus-visible{outline:3px solid #c99b5a;outline-offset:1px}
+button.primary{background:#945c35;color:white;border-color:#945c35}button.primary:hover{background:#754522}
+textarea{display:block;width:100%;flex:1;min-height:0;resize:none;padding:21px;border:0;outline:0!important;background:#fffaf2;font:clamp(19px,1.8vw,25px)/1.75 system-ui,-apple-system,"Segoe UI",sans-serif;color:#342519;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+textarea:focus{background:#fffaf28ee}
+textarea.dev{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal","Kohinoor Devanagari",sans-serif;font-size:clamp(23px,2.2vw,34px);line-height:1.9;word-spacing:.75em}
+.panelbottom{min-height:39px;border-top:1px solid #e5d4bb;background:#fffaf26e8;padding:10px 15px;font-size:12px;color:#765d48}
+.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:0 2px}
+.lefttools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#status{font-size:13px;color:#79502e}#warning{font-size:12px;color:#825018;background:#fffaf20d2;border:1px solid #e3bf86;padding:8px 12px;border-radius:8px}#warning[hidden]{display:none}
+details{background:#fffaf2;border:1px solid #d7bea0;border-radius:10px;padding:9px 13px;color:#5c402b}summary{font-size:13px;cursor:pointer;font-weight:650}ol{font-size:13px;line-height:1.7;margin-bottom:5px;padding-left:24px}
+/* Четлива таблица и правила, без наслагване на деванагари */
+details{flex-shrink:0;max-height:min(52vh,520px);overflow:auto}
+details[open]{padding-bottom:16px}
+#rules{display:grid;gap:10px;line-height:1.6;padding-left:28px;margin:14px 0 18px;font-size:14px}
+#rules li{padding-left:4px;overflow-wrap:break-word}
+#mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0 6px;line-height:normal!important;font-size:14px!important}
+.mapping-item{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:68px;padding:12px 14px;border:1px solid #e6d0b1;border-radius:10px;background:#fffaf28ed}
+.mapping-bg{font-size:18px;font-weight:700;flex-shrink:0}
+.mapping-dev{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;font-size:24px;line-height:1.65;white-space:nowrap;display:inline-block;min-width:0}
+.limitations{display:block;clear:both;margin:18px 0 0;padding:14px 16px;border:1px solid #d9b992;border-radius:10px;background:#f9ebd7;color:#70533c;font-size:13px;line-height:1.65;white-space:normal;overflow-wrap:anywhere} .limitations p{margin:0} .limitations p+p{margin-top:7px}
+@media(max-width:780px){header{padding:12px}main{padding:9px;gap:8px}.workspace{min-width:720px;gap:9px}.panelhead{padding:10px}textarea{padding:13px}.tag{display:none}}
+@media(min-height:850px){.workspace-wrap{min-height:560px}}
+
+/* Пясъчно-бронзова тема */
+header{background:#ead6b7;border-bottom:2px solid #b88b58}
+h1{color:#704323}
+.panelhead{background:#f6e7d0}
+button.primary{background:#945c35;border-color:#945c35}
+button.primary:hover{background:#754522}
+summary{color:#704323}
+
+/* По-тъмен санскритски стил: орехово кафяво, тъмен бронз и топъл пясък */
+:root{color-scheme:dark;color:#f5e8d5;background:#251b16}
+body{background:#251b16;color:#f5e8d5}
+header{background:#39281f;border-bottom:2px solid #9e7046}
+h1{color:#efc48e}
+.subtitle{color:#d8b996}
+.tag{color:#f0d1a9;background:#52392b;border-color:#916541}
+.panel{background:#34261e;border-color:#73543d;box-shadow:0 4px 18px #120b0770}
+.panelhead{background:#463025;border-bottom-color:#73513c}
+.paneltitle{color:#f4dfc3}
+.panelhint{color:#d6b394}
+button{background:#59402f;color:#f5e4cb;border-color:#99734f}
+button:hover{background:#715039}
+button:focus-visible,textarea:focus-visible{outline:3px solid #e0a968;outline-offset:1px}
+button.primary{background:#a46d3d;color:#fff6e8;border-color:#c38d55}
+button.primary:hover{background:#bc8050}
+textarea{background:#30231d;color:#f7e8d5}
+textarea::placeholder{color:#bea48c;opacity:1}
+textarea:focus{background:#382820}
+.panelbottom{background:#402d23;border-top-color:#74513a;color:#d8b99c}
+#status{color:#e6bf91}
+#warning{color:#ffe2b2;background:#63402a;border-color:#b7844c}
+details{background:#35271e;border-color:#826044;color:#ecd6bb}
+summary{color:#efc48e}
+.mapping-item{background:#473225;border-color:#896345}
+.mapping-bg,.mapping-dev{color:#f5e2c8}
+.limitations{background:#493328;border-color:#9c754f;color:#edcfaf}
+
+/* Избор на тема: само визуални свойства, без промяна в кодиращата логика. */
+:root,[data-theme="dark"]{
+ color-scheme:dark;
+ --page:#251b16;--head:#39281f;--panel:#34261e;--panelhead:#463025;
+ --field:#30231d;--fieldfocus:#382820;--bottom:#402d23;
+ --text:#f5e8d5;--heading:#efc48e;--muted:#d8b996;--edge:#73543d;--strongedge:#9e7046;
+ --button:#59402f;--buttonhover:#715039;--buttontext:#f5e4cb;
+ --accent:#a46d3d;--accenthover:#bc8050;--accenttext:#fff6e8;
+ --focus:#e0a968;--placeholder:#bea48c;--note:#493328;--notetext:#edcfaf;
+ --tile:#473225;--tileedge:#896345;--shadow:#120b0770;
+}
+[data-theme="sand"]{
+ color-scheme:light;
+ --page:#f4e9d8;--head:#ead6b7;--panel:#fffaf2;--panelhead:#f6e7d0;
+ --field:#fffaf2;--fieldfocus:#f9efdF;--bottom:#f7e9d6;
+ --text:#38291f;--heading:#704323;--muted:#806952;--edge:#d9c2a3;--strongedge:#b88b58;
+ --button:#fffaf2;--buttonhover:#f7ead7;--buttontext:#614128;
+ --accent:#945c35;--accenthover:#754522;--accenttext:#ffffff;
+ --focus:#c99b5a;--placeholder:#806952;--note:#f9ebd7;--notetext:#70533c;
+ --tile:#fffaef;--tileedge:#e6d0b1;--shadow:#55351e14;
+}
+[data-theme="blue"]{
+ color-scheme:light;
+ --page:#eaf1f8;--head:#14263d;--panel:#ffffff;--panelhead:#edf3f9;
+ --field:#ffffff;--fieldfocus:#f5f9ff;--bottom:#edf3f9;
+ --text:#1b2a3b;--heading:#ffffff;--muted:#51677e;--edge:#bdcedd;--strongedge:#274c77;
+ --button:#edf3f9;--buttonhover:#dbe8f5;--buttontext:#274c77;
+ --accent:#274c77;--accenthover:#183553;--accenttext:#ffffff;
+ --focus:#568cc9;--placeholder:#728397;--note:#eef4fa;--notetext:#37526d;
+ --tile:#f6f9fd;--tileedge:#cfdae7;--shadow:#172f541c;
+}
+[data-theme="graphite"]{
+ color-scheme:dark;
+ --page:#15191f;--head:#1e252c;--panel:#232b33;--panelhead:#29313b;
+ --field:#1b222a;--fieldfocus:#25303a;--bottom:#283139;
+ --text:#e8eef2;--heading:#5ee0d2;--muted:#aebdc7;--edge:#43505b;--strongedge:#23b6a8;
+ --button:#303e47;--buttonhover:#43525c;--buttontext:#e8eef2;
+ --accent:#23b6a8;--accenthover:#55d4c6;--accenttext:#132325;
+ --focus:#5ee0d2;--placeholder:#9babb8;--note:#2c3e45;--notetext:#d2e9e8;
+ --tile:#314149;--tileedge:#4b646a;--shadow:#00000055;
+}
+[data-theme="black-platinum"]{
+ color-scheme:dark;
+ --page:#090909;--head:#111111;--panel:#1c1c1c;--panelhead:#242424;
+ --field:#141414;--fieldfocus:#2b2b2b;--bottom:#202020;
+ --text:#d4d4d4;--heading:#d4d4d4;--muted:#a9a9a9;--edge:#505050;--strongedge:#a5a5a5;
+ --button:#1c1c1c;--buttonhover:#333333;--buttontext:#d4d4d4;
+ --accent:#a5a5a5;--accenthover:#c4c4c4;--accenttext:#090909;
+ --focus:#d4d4d4;--placeholder:#a9a9a9;--note:#303030;--notetext:#d4d4d4;
+ --tile:#222222;--tileedge:#505050;--shadow:#00000066;--wo-shadow:#00000066;
+}
+[data-theme="black-gold"]{
+ color-scheme:dark;
+ --page:#090909;--head:#111111;--panel:#1c1c1c;--panelhead:#242424;
+ --field:#141414;--fieldfocus:#2b2b2b;--bottom:#202020;
+ --text:#d4d4d4;--heading:#c5ae60;--muted:#a9a9a9;--edge:#665b3a;--strongedge:#c5ae60;
+ --button:#1c1c1c;--buttonhover:#333333;--buttontext:#d4d4d4;
+ --accent:#c5ae60;--accenthover:#d8c481;--accenttext:#090909;
+ --focus:#d8c481;--placeholder:#a9a9a9;--note:#30291a;--notetext:#d4d4d4;
+ --tile:#222222;--tileedge:#665b3a;--shadow:#00000066;--wo-shadow:#00000066;
+}
+html,body{background:var(--page);color:var(--text)}
+header{background:var(--head);border-bottom:2px solid var(--strongedge)}
+h1{color:var(--heading)}
+.subtitle{color:var(--muted)}
+[data-theme="blue"] .subtitle{color:#d1dfec}
+.panel{background:var(--panel);border-color:var(--edge);box-shadow:0 4px 18px var(--shadow)}
+.panelhead{background:var(--panelhead);border-bottom-color:var(--edge)}
+.paneltitle{color:var(--text)}.panelhint{color:var(--muted)}
+button{background:var(--button);color:var(--buttontext);border-color:var(--edge)}
+button:hover{background:var(--buttonhover)}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accenttext);border-color:var(--accent)}
+button.primary:hover{background:var(--accenthover)}
+textarea{background:var(--field);color:var(--text)}
+textarea:focus{background:var(--fieldfocus)}textarea::placeholder{color:var(--placeholder);opacity:1}
+.panelbottom{background:var(--bottom);border-top-color:var(--edge);color:var(--muted)}
+#status{color:var(--muted)}
+#warning{background:var(--note);color:var(--notetext);border-color:var(--strongedge)}
+details{background:var(--panel);color:var(--text);border-color:var(--edge)}
+summary{color:var(--text)}
+.mapping-item{background:var(--tile);border-color:var(--tileedge)}
+.mapping-bg,.mapping-dev{color:var(--text)}
+.limitations{background:var(--note);border-color:var(--strongedge);color:var(--notetext)}
+.theme-picker{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--text);font-size:13px;font-weight:650}
+.theme-picker label{white-space:nowrap}
+.theme-picker select{font:inherit;font-weight:600;color:var(--buttontext);background:var(--button);border:1px solid var(--edge);padding:9px 33px 9px 12px;border-radius:9px;cursor:pointer;max-width:240px}
+[data-theme="blue"] .theme-picker{color:#ffffff}
+header .theme-picker{margin-left:auto}
+@media(max-width:580px){.theme-picker{width:100%;justify-content:space-between}.theme-picker select{flex:1}}
+
+
+/* Отделен криптографски режим */
+.securebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 15px;background:var(--panel);border:1px solid var(--edge);border-radius:11px}
+.securebar label{font-size:14px;font-weight:650}.securebar select,.securebar input{padding:10px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--text);font:inherit}
+.securebar input[type="password"],.securebar input[type="text"]{min-width:210px;flex:1;max-width:440px}.securebar input[type="checkbox"]{min-width:0;max-width:none;flex:none;width:17px;height:17px;padding:0;vertical-align:middle;accent-color:var(--accent);cursor:pointer}.securebar [hidden],#secureButtons[hidden]{display:none!important}.securebar select{max-width:290px}
+#secureButtons{display:flex;gap:8px;flex-wrap:wrap}#secureButtons button{font-size:14px;padding:10px 15px}
+#cryptoNotice{font-size:12px;color:var(--muted);line-height:1.55}
+@media(max-width:800px){.workspace-wrap{min-height:350px}.securebar{gap:8px}}
+
+/* Независим режим за файлове; не променя съществуващия текстов редактор. */
+.filemode{border:1px solid var(--edge);border-radius:13px;padding:16px;background:var(--panel);display:grid;gap:13px}
+.filemode h2{font-size:18px;margin:0;color:var(--text)}
+.filemode p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.filefields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+.filefields label{display:grid;gap:6px;font-size:13px;font-weight:650;min-width:0}
+.filefields input[type="password"]{min-width:0;width:100%;padding:10px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--text);font:inherit}
+/* Персонализиран избор на файл в цветовете на всяка тема. */
+.filefields .filepicker{display:grid;gap:6px;min-width:0}
+.filefields .filepicker-title{font-size:13px;font-weight:650}
+.filefields .filepicker-row{display:flex;gap:10px;align-items:center;min-height:41px;flex-wrap:wrap}
+.filefields .filepicker-button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:40px;padding:9px 13px;border:1px solid var(--edge);border-radius:9px;background:var(--button);color:var(--buttontext);font-size:13px;font-weight:650;cursor:pointer;user-select:none;white-space:nowrap}
+.filefields .filepicker-button:hover{background:var(--buttonhover)}
+.filefields .filepicker-name{font-size:13px;font-weight:400;color:var(--muted);overflow-wrap:anywhere;min-width:0;flex:1}
+.filefields .filepicker-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.filefields .filepicker-input:focus-visible + .filepicker-row .filepicker-button{outline:3px solid var(--focus);outline-offset:2px}
+.fileactions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.fileactions button{padding:11px 15px}
+.filestatus{font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.filemode .fileerror{color:#bd573b;font-weight:600}
+.filemode .fileok{color:var(--text);font-weight:650}
+@media(max-width:740px){.filefields{grid-template-columns:1fr}}
+
+/* Unicode classic scheme and detailed per-mode help */
+.classic-format{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 13px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;color:var(--text);font-size:13px;font-weight:650}
+.classic-format select{padding:9px 12px;color:var(--text);background:var(--field);border:1px solid var(--edge);border-radius:8px;min-width:230px;max-width:100%;font:inherit}
+.mode-help details{max-height:none;overflow:visible;margin:9px 0;background:var(--panel)}
+.mode-help details[open]{padding-bottom:13px}
+.mode-help ul,.mode-help ol{line-height:1.7;color:var(--text);font-size:13px}
+.mode-help h3{font-size:14px;margin:10px 0 6px}
+/* Three distinct modes; shared visual system */
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:5px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+.mode-tab{flex:1;min-width:160px;padding:13px 15px;font-weight:700;border-radius:9px}
+.mode-tab[aria-selected="true"]{background:var(--accent);color:var(--accenttext);border-color:var(--accent)}
+.mode-tab:focus-visible,.filepicker-button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.import-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 13px}
+.import-row input[type=file]{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+.import-row label{display:inline-flex;padding:10px 13px;border:1px solid var(--edge);border-radius:9px;background:var(--button);color:var(--buttontext);font-size:13px;font-weight:650;cursor:pointer}
+.import-row label:hover{background:var(--buttonhover)}
+.import-row span{font-size:12px;color:var(--muted)}
+.mode-help{margin-top:16px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:14px 18px}
+.mode-help h2{margin:0 0 7px;font-size:17px}.mode-help p{margin:4px 0;line-height:1.6;color:var(--muted);font-size:13px}
+header .header-settings{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-left:auto}
+header .theme-picker{margin-left:0}
+@media(max-width:560px){.mode-tab{min-width:100%;}}
+
+/* 4.3: documentation and independent byte-identity verification */
+.help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.help-cell{padding:12px 14px;border:1px solid var(--edge);border-radius:9px;background:var(--tile)}
+.help-cell strong{display:block;margin-bottom:5px;color:var(--text);font-size:13px}
+.help-cell p{margin:0}
+.verifier{border:1px solid var(--edge);border-radius:10px;padding:13px;background:var(--panel);display:grid;gap:10px}
+.verifier h3{margin:0;font-size:15px;color:var(--text)}
+.verifier .verify-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.verifier label{display:grid;gap:5px;color:var(--text);font-size:13px;font-weight:650}
+.verifier input[type=file]{width:100%;font:inherit;max-width:100%;color:var(--text);font-size:12px}
+.verifier input[type=file]::file-selector-button{background:var(--button);color:var(--buttontext);border:1px solid var(--edge);border-radius:8px;padding:8px;cursor:pointer;margin-right:7px}
+.verifier button{justify-self:start}
+#fileEstimate,#verifyStatus{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
+
+/* License stays visible in every theme and is independent of the current mode. */
+.app-ver{font-size:.55em;font-weight:500;opacity:.72;white-space:nowrap}
+.license-section{margin-top:4px;padding:4px 0 2px;flex-shrink:0}
+.license-section>details{max-height:none;overflow:visible}
+.license-section p{font-size:13px;line-height:1.6;color:var(--muted);margin:10px 0}
+.license-full{margin-top:12px;max-height:none;overflow:visible}
+.license-terms{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-height:420px;overflow:auto;padding:12px;background:var(--field);border:1px solid var(--edge);border-radius:8px;color:var(--text)}
+.license-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:11px;padding:10px 4px 0}
+.developer-credit{display:inline-block;font-size:12px;font-weight:650;letter-spacing:.025em;color:var(--muted);margin-top:5px;margin-bottom:3px;text-decoration:none;cursor:pointer;transition:color .18s ease,text-decoration-color .18s ease}.developer-credit:hover,.developer-credit:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:3px}.developer-credit:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+/* Independent archive mode; uses exactly the four existing CSS color palettes. */
+.archive-mode{display:grid;gap:14px;min-width:0}
+.archive-mode[hidden]{display:none!important}
+.archive-heading{padding:14px 17px;border:1px solid var(--edge);background:var(--panel);border-radius:12px}
+.archive-heading h2{margin:0 0 5px;font-size:19px;color:var(--text)}
+.archive-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.archive-mode .filemode{margin:0;min-width:0;min-height:370px}
+.archive-mode .filemode h2{margin:0;color:var(--text);font-size:17px}
+.archive-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.archive-picker{display:inline-flex;align-items:center;justify-content:center;background:var(--button);border:1px solid var(--edge);color:var(--buttontext);border-radius:9px;font-size:13px;font-weight:650;padding:10px 13px;cursor:pointer}
+.archive-picker:hover{background:var(--buttonhover)}
+.archive-hidden-input{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+.archive-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.archive-fields label,.archive-password{display:grid;gap:6px;font-size:13px;font-weight:650;color:var(--text)}
+.archive-fields select,.archive-fields input,.archive-password input{font:inherit;min-width:0;width:100%;max-width:100%;border-radius:9px;padding:10px 11px;color:var(--text);background:var(--field);border:1px solid var(--edge)}
+.archive-major{justify-self:start}
+.archive-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.archive-list{display:grid;gap:3px;overflow-y:auto;max-height:280px;border:1px solid var(--edge);border-radius:9px;background:var(--field);padding:8px;min-height:60px}
+.archive-list:empty:after{content:"—";color:var(--muted);padding:9px}
+.archive-entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;font-size:12px;color:var(--text);padding:7px 5px;border-radius:6px}
+.archive-entry:nth-child(odd){background:var(--tile)}
+.archive-entry span{overflow-wrap:anywhere}
+.archive-entry small{white-space:nowrap;color:var(--muted);font-size:11px}
+.archive-actions-sub{display:flex;flex-wrap:wrap;gap:15px;color:var(--text);font-size:12px}
+.archive-actions-sub label{display:inline-flex;align-items:center;gap:5px}
+.archive-actions-sub input{accent-color:var(--accent)}
+.archive-downloads:empty{display:none}
+.archive-downloads{display:grid;gap:6px;padding:8px;border:1px solid var(--edge);border-radius:9px;background:var(--field)}
+.archive-downloads a{display:block;overflow-wrap:anywhere;padding:6px 8px;border-radius:7px;background:var(--tile);color:var(--text);text-decoration:underline}
+.archive-note{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
+.archive-status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7;padding:11px 13px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--text);min-height:44px}
+.archive-error{border-color:#bc6957;color:#e6a28b}
+@media(max-width:880px){.archive-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.archive-fields{grid-template-columns:1fr}}
+/* Two visible extraction buttons; archive selection is a dropdown, not an extra button. */
+
+
+</style>
+
+<style id="cryptorOfficeStyles">/* Only the new panels; original selectors are not overridden. */
+#cryptorOffice[hidden],#cryptorOffice [hidden]{display:none!important}
+#cryptorOffice{margin-bottom:16px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:5px;min-width:0}
+.cryptor-office-editor{height:var(--office-editor-height, max(240px, calc(100dvh - 180px)));min-width:0;overflow:hidden;border-radius:8px}
+.cryptor-office-status{padding:12px;color:var(--text);display:flex;gap:12px;align-items:center}
+.cryptor-office-collab{padding:4px 8px;margin:0;border:1px solid var(--edge);border-radius:8px;color:var(--text);background:var(--panelhead)}
+.cryptor-office-collab summary{cursor:pointer;font-weight:600}
+.cryptor-office-collab-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px}
+.cryptor-office-collab-controls input{min-width:140px;flex:1 1 150px;padding:8px;background:var(--field);color:var(--text);border:1px solid var(--edge);border-radius:6px}
+
+/* Only office mode: reclaim unused vertical space. Small windows keep page scrolling. */
+html[data-cryptor-office-active][data-office-viewport-fit]{overflow:hidden}
+html[data-cryptor-office-active] body > header{padding-block:6px;gap:6px}
+html[data-cryptor-office-active] body > main{padding-block-start:6px}
+html[data-cryptor-office-active] .mode-tabs{margin-bottom:5px;gap:4px;padding:3px}
+html[data-cryptor-office-active] .mode-tabs > button{padding-block:4px}
+#cryptorOffice{margin-bottom:0}
+.cryptor-office-tools{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start;margin-bottom:4px}
+.cryptor-office-tools .cryptor-office-collab{flex:1 1 220px;min-width:0}
+.cryptor-office-layout-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto}
+.cryptor-office-layout-actions button{font-size:12px;line-height:1.25;padding:4px 8px}
+.cryptor-office-layout-message{font-size:12px;color:var(--muted)}
+.cryptor-office-layout-message:empty{display:none}
+#cryptorOffice > section:fullscreen{box-sizing:border-box;background:var(--panel);color:var(--text);padding:5px;width:100%;height:100%;overflow:auto}
+
+/* QA8: isolated view of the selected, already-mounted editor. */
+html[data-cryptor-office-active][data-office-expanded]{overflow:hidden}
+html[data-cryptor-office-active][data-office-expanded] #cryptorOffice{
+ position:fixed;inset:0;z-index:2147483000;width:auto;max-width:none;height:100%;height:100dvh;
+ margin:0;padding:5px;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain;
+ background:var(--panel);color:var(--text)
+}
+html[data-cryptor-office-active][data-office-expanded] #cryptorOffice > section{min-width:0}
+.cryptor-office-expand[aria-pressed="true"]{background:var(--accent);color:var(--accenttext)}
+
+/* QA9: restore the original license section below the normal editor. */
+.license-section{margin-top:4px;padding:4px 0 2px;flex-shrink:0}
+.license-section details{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:9px 13px;color:var(--text);max-height:none;overflow:visible}
+.license-section summary{font-size:13px;cursor:pointer;font-weight:650;color:var(--text)}
+.license-section p{font-size:13px;line-height:1.6;color:var(--muted);margin:10px 0}
+.license-full{margin-top:12px;max-height:none;overflow:visible}
+.license-terms{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-height:420px;overflow:auto;padding:12px;background:var(--field);border:1px solid var(--edge);border-radius:8px;color:var(--text)}
+.license-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:11px;padding:10px 4px 0}
+html[data-cryptor-office-active][data-office-viewport-fit]:not([data-office-expanded]){overflow-y:auto}
+html[data-cryptor-office-active][data-office-expanded] .license-section{display:none!important}
+/* Compact shell for Excel only; navigation, collaboration, language and all themes remain available. */
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) body>header{padding:3px 8px;min-height:34px;gap:8px;border-bottom:1px solid var(--edge);flex-wrap:nowrap}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) body>header h1{font:600 15px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:0}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .developer-credit{font-size:10px;margin-left:8px;display:inline}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) body>header>div:first-child{display:flex;align-items:center}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .header-settings{gap:8px}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .header-settings select{padding:3px 6px;font:12px "Segoe UI",Arial,sans-serif;min-height:25px;border-radius:3px}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .header-settings label{font-size:11px}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) body>main{padding:0;gap:0}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .mode-tabs{display:flex;gap:1px;padding:0 3px;margin:0;border:0;border-radius:0;overflow-x:auto;min-height:27px;flex-shrink:0}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .mode-tabs>button{min-width:max-content;flex:1;padding:3px 7px;font:12px/1.3 "Segoe UI",Arial,sans-serif;border-radius:2px;border:0}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) #cryptorOffice{padding:0;margin:0;border:0;border-radius:0}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .cryptor-office-editor{border-radius:0}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .cryptor-office-tools{padding:1px 4px;margin:0;gap:2px}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .cryptor-office-collab{border-radius:2px;padding:2px 5px;font-size:11px}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .cryptor-office-layout-actions button{font:11px/1.2 "Segoe UI",Arial,sans-serif;padding:3px 6px;border-radius:3px}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .license-section{padding:0 4px;margin:2px 0 0}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .license-section details{padding:3px 6px;border-radius:3px}
+html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .license-section summary,html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .license-footer{font-size:10px}
+@media(max-width:700px){html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) body>header{flex-wrap:wrap}html[data-cryptor-office-active]:has(#cryptor-office-excel:not([hidden])) .header-settings{flex-wrap:wrap}}
+
+</style>
+</head>
+<body>
+<header><div><h1>Web G-Sheets</h1><a class="developer-credit" href="https://stankowspas.github.io/projects/web-g-office/?lang=en" title="Developer website">Developer website</a></div><div class="header-settings"><div class="theme-picker"><label for="langSelect" data-i18n="language">Език</label><select id="langSelect" data-i18n-aria="language" aria-label="Език на интерфейса"><option value="bg">Български</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="pl">Polski</option><option value="ro">Română</option><option value="el">Ελληνικά</option><option value="cs">Čeština</option></select></div><div class="theme-picker"><label for="themeSelect" data-i18n="theme">Тема</label><select id="themeSelect" data-i18n-aria="theme" aria-label="Тема"><option value="dark">Тъмен санскрит</option><option value="sand">Класически санскрит</option><option value="blue">Професионален син</option><option value="graphite">Графит</option><option value="black-platinum">Black Platinum</option><option value="black-gold">Black Gold</option></select></div></div></header>
+<main>
+<nav class="mode-tabs" aria-label="Web G-Sheets" role="tablist"></nav><select id="modeSelect" hidden aria-hidden="true"></select>
+<section class="license-section" aria-labelledby="licenseTitle">
+  <details id="licenseDetails">
+    <summary id="licenseTitle" data-i18n="licenseHeading">Лиценз и авторски права</summary>
+    <p data-i18n="licenseDescription">Лиценз: MIT. Разрешени са използване, копиране, промяна и разпространение при запазване на лицензионния текст и уведомлението за авторски права.</p>
+    <p data-i18n="licenseDraft">Copyright (c) 2026 Spas Stankov</p>
+    <details class="license-full"><summary data-i18n="licenseFull">Пълен текст на MIT лиценза (английски)</summary>
+      <pre class="license-terms">MIT License
+
+Copyright (c) 2026 Spas Stankov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre>
+    </details>
+  </details>
+  <div class="license-footer"><span>Web G-Sheets</span><span data-i18n="licenseStatus">MIT · © 2026 Spas Stankov</span></div>
+</section>
+</main>
+<script>
+(()=>{"use strict";
+const root=document.documentElement,lang=document.getElementById('langSelect'),theme=document.getElementById('themeSelect');
+const langs=new Set(Array.from(lang.options,o=>o.value)),themes=new Set(Array.from(theme.options,o=>o.value));
+const labels={bg:['Език','Тема','Тъмен санскрит','Класически санскрит','Професионален син','Графит','Black Platinum','Black Gold'],en:['Language','Theme','Dark Sanskrit','Classic Sanskrit','Professional Blue','Graphite','Black Platinum','Black Gold'],de:['Sprache','Thema','Dunkel','Sand','Professionelles Blau','Graphit','Black Platinum','Black Gold'],fr:['Langue','Thème','Sombre','Sable','Bleu professionnel','Graphite','Black Platinum','Black Gold'],es:['Idioma','Tema','Oscuro','Arena','Azul profesional','Grafito','Black Platinum','Black Gold'],it:['Lingua','Tema','Scuro','Sabbia','Blu professionale','Grafite','Black Platinum','Black Gold'],pt:['Idioma','Tema','Escuro','Areia','Azul profissional','Grafite','Black Platinum','Black Gold'],pl:['Język','Motyw','Ciemny','Piaskowy','Profesjonalny niebieski','Grafit','Black Platinum','Black Gold'],ro:['Limbă','Temă','Întunecat','Nisip','Albastru profesional','Grafit','Black Platinum','Black Gold'],el:['Γλώσσα','Θέμα','Σκούρο','Άμμος','Επαγγελματικό μπλε','Γραφίτης','Black Platinum','Black Gold'],cs:['Jazyk','Motiv','Tmavý','Pískový','Profesionální modrá','Grafit','Black Platinum','Black Gold'],hi:['भाषा','थीम','गहरा','रेत','प्रोफेशनल नीला','ग्रेफाइट','Black Platinum','Black Gold']};
+const load=(key,fallback)=>{try{return localStorage.getItem('web-g-sheets.'+key)||fallback}catch{return fallback}};
+const save=(key,v)=>{try{localStorage.setItem('web-g-sheets.'+key,v)}catch{}};
+const fromUrl=new URLSearchParams(location.search).get('lang');
+const initial=langs.has(fromUrl)?fromUrl:load('lang','bg'); lang.value=langs.has(initial)?initial:'bg';
+const stored=load('theme','dark');theme.value=themes.has(stored)?stored:'dark';
+function applyLang(){const l=lang.value,bg=l==='bg',a=labels[l]||labels.en;root.lang=l;document.querySelector('label[for="langSelect"]').textContent=a[0];lang.setAttribute('aria-label',a[0]);document.querySelector('label[for="themeSelect"]').textContent=a[1];theme.setAttribute('aria-label',a[1]);Array.from(theme.options).forEach((o,i)=>o.textContent=a[i+2]);document.getElementById('licenseTitle').textContent=bg?'Лиценз и авторски права':'License and copyright';document.querySelector('[data-i18n="licenseDescription"]').textContent=bg?'Лиценз: MIT. Разрешени са използване, копиране, промяна и разпространение при запазване на лицензионния текст и уведомлението за авторски права.':'MIT license: use, copying, modification and distribution are permitted provided the license text and copyright notice are retained.';document.querySelector('[data-i18n="licenseFull"]').textContent=bg?'Пълен текст на MIT лиценза (английски)':'Full MIT license text (English)';save('lang',l);}
+function applyTheme(){root.dataset.theme=theme.value;save('theme',theme.value)}
+lang.addEventListener('change',applyLang);theme.addEventListener('change',applyTheme);applyLang();applyTheme();
+})();
+</script>
+<!-- WEB_G_SHEETS_ENGINE_INTEGRATION -->
+<!--
+MIT License
+
+Copyright (c) 2026 p10node
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+/**
+ * @license React
+ * react.production.min.js
+ *
+ * Copyright (c) Facebook, Inc. and its affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/**
+ * @license React
+ * react-dom.production.min.js
+ *
+ * Copyright (c) Facebook, Inc. and its affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/**
+ * @license React
+ * scheduler.production.min.js
+ *
+ * Copyright (c) Facebook, Inc. and its affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/**
+ * @license React
+ * react-jsx-runtime.production.min.js
+ *
+ * Copyright (c) Facebook, Inc. and its affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+-->
+<script>(async()=>{const parts=await Promise.all(Array.from({length:17},(_,i)=>fetch("engine-v1.1/part-"+String(i).padStart(2,"0")+".txt").then(r=>{if(!r.ok)throw new Error("Office Engine part "+i+": HTTP "+r.status);return r.text();})));const packed=parts.join("");if(packed.length!==8495312)throw new Error("Incomplete Office Engine payload");const b=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));const raw=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();const s=document.createElement("script");s.textContent=new TextDecoder().decode(raw);document.body.append(s);})().catch(e=>{console.error("Office Engine initialization failed",e);const n=document.createElement("p");n.setAttribute("role","alert");n.textContent="Office Engine initialization failed. Use a current Chrome or Edge browser.";document.body.append(n);});</script>
+</body></html>

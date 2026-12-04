@@ -263,7 +263,7 @@ function renderProject(){const slug=pathParts[1];const p=PROJECTS[slug];const he
 
 function renderWebGOffice(){
  const hero=document.querySelector('.hero');
- const names=['Web G-Document Editor','Web G-Table Editor','Web G-Presentation Editor','Web G-PDF Editor','Web G-Archiver','Web G-Devanagari Cryptor'];
+ const names=['Web G-Document Editor','Web G-Sheets','Web G-Presentation Editor','Web G-PDF Editor','Web G-Archiver','Web G-Devanagari Cryptor'];
  const labels={
  bg:['Текстови документи','Електронни таблици','Презентации','PDF документи','Архивиране на файлове','Кодиране и криптиране','Предстои свързване','Предишна обща версия'],
  en:['Text documents','Spreadsheets','Presentations','PDF documents','File archiving','Encoding and encryption','Pending integration','Previous combined version'],
@@ -305,7 +305,7 @@ function renderWebGOffice(){
  const desc=(PROJECT_COPY['devanagari-cryptor']||{})[code]||PROJECTS['devanagari-cryptor'].en;
  document.title='Web G-Office · Spas Stankov';
  hero.classList.add('office-hero');
- hero.innerHTML=`<div class="office-heading"><h1>Web G-Office</h1><p>${desc}</p></div><section class="projects-grid office-grid" aria-label="Web G-Office">${names.map((name,i)=>`<article class="project-card office-card" style="--office-accent:${colors[i]}"><div class="project-icon office-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg></div><h3 lang="en" dir="ltr">${name}</h3><p>${l[i]}</p><span class="office-status">${l[6]}</span></article>`).join('')}</section>`;
+ hero.innerHTML=`<div class="office-heading"><h1>Web G-Office</h1><p>${desc}</p></div><section class="projects-grid office-grid" aria-label="Web G-Office">${names.map((name,i)=>`<${i===1?'a':'article'} class="project-card office-card"${i===1?' href="/projects/web-g-office/sheets/?lang='+encodeURIComponent(code)+'"':''} style="--office-accent:${colors[i]}${i===1?';cursor:pointer;text-decoration:none;color:inherit':''}"><div class="project-icon office-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg></div><h3 lang="en" dir="ltr">${name}</h3><p>${l[i]}</p><span class="office-status">${i===1?(CAROUSEL_COPY[code]||CAROUSEL_COPY.en).open:l[6]}</span></${i===1?'a':'article'}>`).join('')}</section>`;
 }
 
 if(isProject&&pathParts[1]==='web-g-office')renderWebGOffice();else if(isProject)renderProject();else renderHome();
