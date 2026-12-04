@@ -305,7 +305,7 @@ function renderWebGOffice(){
  const desc=(PROJECT_COPY['devanagari-cryptor']||{})[code]||PROJECTS['devanagari-cryptor'].en;
  document.title='Web G-Office · Spas Stankov';
  hero.classList.add('office-hero');
- hero.innerHTML=`<a class="back" href="/${encodeURIComponent(code)}/">← ${c[6]}</a><div class="office-heading"><h1>Web G-Office</h1><p>${desc}</p></div><section class="projects-grid office-grid" aria-label="Web G-Office">${names.map((name,i)=>`<article class="project-card office-card" style="--office-accent:${colors[i]}"><div class="project-icon office-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg></div><h3 lang="en" dir="ltr">${name}</h3><p>${l[i]}</p><span class="office-status">${l[6]}</span></article>`).join('')}</section><div class="action-row office-legacy"><a class="btn" href="/projects/devanagari-cryptor/app-4.4.0.html">${l[7]} · 4.4.0 →</a></div>`;
+ hero.innerHTML=`<div class="office-heading"><h1>Web G-Office</h1><p>${desc}</p></div><section class="projects-grid office-grid" aria-label="Web G-Office">${names.map((name,i)=>`<article class="project-card office-card" style="--office-accent:${colors[i]}"><div class="project-icon office-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg></div><h3 lang="en" dir="ltr">${name}</h3><p>${l[i]}</p><span class="office-status">${l[6]}</span></article>`).join('')}</section>`;
 }
 
 if(isProject&&pathParts[1]==='web-g-office')renderWebGOffice();else if(isProject)renderProject();else renderHome();
