@@ -216,7 +216,7 @@ th:'ปัญญาประดิษฐ์ – โมเดลภาษาข�
 };
 const PROJECTS={
 "world-maps":{"name":"World Maps","icon":"◎","bg":"Интерактивни карти, сателитни изображения, 3D терен, маршрути и GIS инструменти.","en":"Interactive maps, satellite imagery, 3D terrain, routing and GIS tools.","tags":["Maps","3D","GIS"],"app":"https://stankowspas.github.io/projects/world-maps/"},
-'devanagari-cryptor':{name:'Web Office',icon:'◇',bg:"Универсален уеб офис пакет за създаване и редактиране на документи, електронни таблици и презентации, архивиране, кодиране и криптографска защита на информацията.",en:"A universal web office suite for creating and editing documents, spreadsheets and presentations, archiving, encoding and cryptographic protection of information.",tags:['Encryption','Unicode','Offline'],app:'https://stankowspas.github.io/projects/devanagari-cryptor/app-4.4.0.html'},
+'devanagari-cryptor':{name:'Web G-Office',icon:'◇',bg:"Универсален уеб офис пакет за създаване и редактиране на документи, електронни таблици и презентации, архивиране, кодиране и криптографска защита на информацията.",en:"A universal web office suite for creating and editing documents, spreadsheets and presentations, archiving, encoding and cryptographic protection of information.",tags:['Encryption','Unicode','Offline'],app:'/projects/web-g-office/'},
 'all-world-tv':{name:'All World IPTV',icon:'▣',bg:'Многоезичен каталог и интерфейс за телевизионни канали по държави.',en:'A multilingual catalog and interface for television channels by country.',tags:['TV','Streaming','Web'],app:'https://stankowspas.github.io/projects/all-world-tv/app/'},
 'all-world-cinema':{name:'All-World Cinema',icon:'◫',bg:'Уеб приложение за откриване и достъп до аудиовизуално съдържание от публични външни каталози.',en:'A web application for discovering and accessing audiovisual material referenced by public external catalogues.',tags:['Cinema','Catalog','Web'],app:'https://stankowspas.github.io/projects/all-world-cinema/app/'},
 'radio':{name:'SSGPT14 Radio',icon:'◉',bg:'Уеб каталог за интернет радиостанции и директни потоци.',en:'A web catalog for internet radio stations and direct streams.',tags:['Radio','Streaming','Catalog'],app:'https://stankowspas.github.io/projects/radio/'},
@@ -236,7 +236,7 @@ function renderHome(){
  const stage=section.querySelector('#carouselStage'),dots=section.querySelector('#carouselDots'),entries=Object.entries(PROJECTS);
  let active=0,startX=0,dragging=false,moved=false;
  entries.forEach(([slug,p],i)=>{
-  const desc=(PROJECT_COPY[slug]&&PROJECT_COPY[slug][code])||p.en,target=p.app||`/projects/${slug}/?lang=${encodeURIComponent(code)}`,card=document.createElement('a');
+  const desc=(PROJECT_COPY[slug]&&PROJECT_COPY[slug][code])||p.en,target=slug==='devanagari-cryptor'?`${p.app}?lang=${encodeURIComponent(code)}`:(p.app||`/projects/${slug}/?lang=${encodeURIComponent(code)}`),card=document.createElement('a');
   card.className='carousel-card';card.dataset.index=i;card.href=target;card.innerHTML=`<div class="project-icon">${p.icon}</div><h3>${p.name}</h3><p>${desc}</p><span class="card-link">${cc.open} <span>→</span></span>`;
   card.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false;return}if(i!==active){e.preventDefault();active=i;update()}});
   stage.appendChild(card);
@@ -260,7 +260,55 @@ function renderHome(){
  update();
 }
 function renderProject(){const slug=pathParts[1];const p=PROJECTS[slug];const hero=document.querySelector('.hero');if(!p){hero.innerHTML='<h1>Project</h1><p>Not found.</p>';return}document.title=p.name+' · Spas Stankov';const desc=slug==='devanagari-cryptor'?((PROJECT_COPY[slug]&&PROJECT_COPY[slug][code])||p.en):(code==='bg'?p.bg:p.en);hero.innerHTML=`<a class="back" href="/${code}/">← ${c[6]}</a><div class="project-view glass fade-in"><div class="eyebrow">${c[7]}</div><h2>${p.name}</h2><p>${desc}</p><div class="project-meta">${p.tags.map(t=>`<span class="chip">${t}</span>`).join('')}</div>${slug==='all-world-tv'?`<div class="embedded-demo"><div class="embedded-demo-bar"><span>Live demo</span><button class="demo-fullscreen" type="button" title="Full screen">⛶</button></div><iframe id="tvDemo" src="/projects/all-world-tv/app/?lang=${encodeURIComponent(code)}&v=3" title="All-World TV interactive demo" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`:''}<div class="action-row">${p.app?`<a class="btn" href="${p.app}" target="_blank" rel="noopener">Open ${p.name} ↗</a>`:''}${p.repo?`<a class="btn" href="${p.repo}" target="_blank" rel="noopener">GitHub ↗</a>`:''}<a class="btn" href="/${code}/">${c[6]}</a></div></div>`;if(slug==='all-world-tv'){const frame=document.querySelector('#tvDemo');const fs=document.querySelector('.demo-fullscreen');if(fs&&frame)fs.addEventListener('click',()=>{if(frame.requestFullscreen)frame.requestFullscreen()})}}
-if(isProject)renderProject();else renderHome();
+
+function renderWebGOffice(){
+ const hero=document.querySelector('.hero');
+ const names=['Web G-Document Editor','Web G-Table Editor','Web G-Presentation Editor','Web G-PDF Editor','Web G-Archiver','Web G-Devanagari Cryptor'];
+ const labels={
+ bg:['Текстови документи','Електронни таблици','Презентации','PDF документи','Архивиране на файлове','Кодиране и криптиране','Предстои свързване','Предишна обща версия'],
+ en:['Text documents','Spreadsheets','Presentations','PDF documents','File archiving','Encoding and encryption','Pending integration','Previous combined version'],
+ de:['Textdokumente','Tabellen','Präsentationen','PDF-Dokumente','Dateiarchivierung','Kodierung und Verschlüsselung','Integration ausstehend','Bisherige Gesamtversion'],
+ fr:['Documents texte','Feuilles de calcul','Présentations','Documents PDF','Archivage de fichiers','Encodage et chiffrement','Intégration à venir','Version précédente'],
+ es:['Documentos de texto','Hojas de cálculo','Presentaciones','Documentos PDF','Archivado de archivos','Codificación y cifrado','Integración pendiente','Versión conjunta anterior'],
+ it:['Documenti di testo','Fogli di calcolo','Presentazioni','Documenti PDF','Archiviazione di file','Codifica e cifratura','Integrazione in attesa','Versione precedente'],
+ pt:['Documentos de texto','Folhas de cálculo','Apresentações','Documentos PDF','Arquivamento de ficheiros','Codificação e encriptação','Integração pendente','Versão anterior'],
+ nl:['Tekstdocumenten','Spreadsheets','Presentaties','PDF-documenten','Bestandsarchivering','Codering en versleuteling','Integratie volgt','Vorige versie'],
+ pl:['Dokumenty tekstowe','Arkusze kalkulacyjne','Prezentacje','Dokumenty PDF','Archiwizacja plików','Kodowanie i szyfrowanie','Integracja w toku','Poprzednia wersja'],
+ ro:['Documente text','Foi de calcul','Prezentări','Documente PDF','Arhivarea fișierelor','Codificare și criptare','Integrare în așteptare','Versiunea anterioară'],
+ el:['Έγγραφα κειμένου','Υπολογιστικά φύλλα','Παρουσιάσεις','Έγγραφα PDF','Αρχειοθέτηση αρχείων','Κωδικοποίηση και κρυπτογράφηση','Εκκρεμεί ενσωμάτωση','Προηγούμενη έκδοση'],
+ tr:['Metin belgeleri','Elektronik tablolar','Sunumlar','PDF belgeleri','Dosya arşivleme','Kodlama ve şifreleme','Entegrasyon bekleniyor','Önceki sürüm'],
+ ru:['Текстовые документы','Электронные таблицы','Презентации','Документы PDF','Архивация файлов','Кодирование и шифрование','Интеграция ожидается','Предыдущая версия'],
+ uk:['Текстові документи','Електронні таблиці','Презентації','Документи PDF','Архівування файлів','Кодування та шифрування','Очікується інтеграція','Попередня версія'],
+ sr:['Текстуални документи','Табеле','Презентације','PDF документи','Архивирање датотека','Кодирање и шифровање','Интеграција предстоји','Претходна верзија'],
+ hr:['Tekstualni dokumenti','Proračunske tablice','Prezentacije','PDF dokumenti','Arhiviranje datoteka','Kodiranje i šifriranje','Integracija slijedi','Prethodna verzija'],
+ cs:['Textové dokumenty','Tabulky','Prezentace','PDF dokumenty','Archivace souborů','Kódování a šifrování','Integrace se připravuje','Předchozí verze'],
+ sk:['Textové dokumenty','Tabuľky','Prezentácie','PDF dokumenty','Archivácia súborov','Kódovanie a šifrovanie','Integrácia sa pripravuje','Predchádzajúca verzia'],
+ hu:['Szöveges dokumentumok','Táblázatok','Bemutatók','PDF-dokumentumok','Fájlarchiválás','Kódolás és titkosítás','Integrációra vár','Előző verzió'],
+ sv:['Textdokument','Kalkylblad','Presentationer','PDF-dokument','Filarkivering','Kodning och kryptering','Integration väntar','Tidigare version'],
+ no:['Tekstdokumenter','Regneark','Presentasjoner','PDF-dokumenter','Filarkivering','Koding og kryptering','Integrasjon gjenstår','Forrige versjon'],
+ da:['Tekstdokumenter','Regneark','Præsentationer','PDF-dokumenter','Filarkivering','Kodning og kryptering','Integration afventer','Tidligere version'],
+ fi:['Tekstiasiakirjat','Laskentataulukot','Esitykset','PDF-asiakirjat','Tiedostojen arkistointi','Koodaus ja salaus','Integrointi odottaa','Edellinen versio'],
+ ar:['مستندات نصية','جداول بيانات','عروض تقديمية','مستندات PDF','أرشفة الملفات','الترميز والتشفير','بانتظار الدمج','الإصدار السابق'],
+ he:['מסמכי טקסט','גיליונות אלקטרוניים','מצגות','מסמכי PDF','ארכוב קבצים','קידוד והצפנה','ממתין לשילוב','גרסה קודמת'],
+ 'zh-CN':['文本文档','电子表格','演示文稿','PDF 文档','文件归档','编码与加密','待集成','上一版本'],
+ 'zh-TW':['文字文件','試算表','簡報','PDF 文件','檔案封存','編碼與加密','待整合','上一版本'],
+ ja:['文書','表計算','プレゼンテーション','PDF 文書','ファイルアーカイブ','符号化と暗号化','統合予定','旧バージョン'],
+ ko:['텍스트 문서','스프레드시트','프레젠테이션','PDF 문서','파일 압축 및 보관','인코딩 및 암호화','연동 예정','이전 버전'],
+ hi:['टेक्स्ट दस्तावेज़','स्प्रेडशीट','प्रस्तुतियाँ','PDF दस्तावेज़','फ़ाइल संग्रह','एन्कोडिंग और एन्क्रिप्शन','एकीकरण बाकी','पिछला संस्करण'],
+ id:['Dokumen teks','Lembar kerja','Presentasi','Dokumen PDF','Pengarsipan berkas','Pengodean dan enkripsi','Integrasi tertunda','Versi sebelumnya'],
+ vi:['Tài liệu văn bản','Bảng tính','Bản trình bày','Tài liệu PDF','Lưu trữ tệp','Mã hóa và mật mã','Chờ tích hợp','Phiên bản trước'],
+ th:['เอกสารข้อความ','สเปรดชีต','งานนำเสนอ','เอกสาร PDF','การจัดเก็บไฟล์','การเข้ารหัสและการเข้ารหัสลับ','รอการเชื่อมต่อ','รุ่นก่อนหน้า']
+ };
+ const l=labels[code]||labels.en;
+ const icons=['<path d="M7 3h7l5 5v13H7zM14 3v6h5M10 13h6m-6 4h6"/>','<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/>','<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10M7 13l4-4 3 3 3-5"/>','<path d="M6 3h8l5 5v13H6zM14 3v6h5m-9 5h5m-5 3h3"/>','<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v12h14V9M10 13h4"/>','<path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM9 12l2 2 4-4"/>'];
+ const colors=['#79b2ff','#71d9a1','#f5ae70','#f48d95','#e5c779','#c4a4ff'];
+ const desc=(PROJECT_COPY['devanagari-cryptor']||{})[code]||PROJECTS['devanagari-cryptor'].en;
+ document.title='Web G-Office · Spas Stankov';
+ hero.classList.add('office-hero');
+ hero.innerHTML=`<a class="back" href="/${encodeURIComponent(code)}/">← ${c[6]}</a><div class="office-heading"><h1>Web G-Office</h1><p>${desc}</p></div><section class="projects-grid office-grid" aria-label="Web G-Office">${names.map((name,i)=>`<article class="project-card office-card" style="--office-accent:${colors[i]}"><div class="project-icon office-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg></div><h3 lang="en" dir="ltr">${name}</h3><p>${l[i]}</p><span class="office-status">${l[6]}</span></article>`).join('')}</section><div class="action-row office-legacy"><a class="btn" href="/projects/devanagari-cryptor/app-4.4.0.html">${l[7]} · 4.4.0 →</a></div>`;
+}
+
+if(isProject&&pathParts[1]==='web-g-office')renderWebGOffice();else if(isProject)renderProject();else renderHome();
 const CONTACT_COPY={
 bg:{button:'Контакт',title:'Свържете се с мен',subtitle:'Изпратете съобщение директно през формата.',name:'Име',email:'Вашият email',subject:'Тема',message:'Съобщение',send:'Изпрати съобщение',sending:'Изпращане…',success:'Съобщението е изпратено успешно.',error:'Неуспешно изпращане. Опитайте отново.',pending:'Формата очаква активиране на защитения канал за изпращане.'},
 en:{button:'Contact',title:'Contact me',subtitle:'Send a message directly through the form.',name:'Name',email:'Your email',subject:'Subject',message:'Message',send:'Send message',sending:'Sending…',success:'Message sent successfully.',error:'Sending failed. Please try again.',pending:'The form is awaiting activation of the secure delivery channel.'}
